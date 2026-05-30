@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ResearchSpace — Collaborative Notes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+<!-- ░░ AUTH SCREEN ░░ -->
+<div id="auth-screen" class="screen active">
+  <div class="auth-bg">
+    <div class="auth-grid"></div>
+    <div class="auth-glow"></div>
+  </div>
+  <div class="auth-container">
+    <div class="auth-brand">
+      <span class="brand-icon">⬡</span>
+      <span class="brand-name">ResearchSpace</span>
+    </div>
+
+    <!-- Login Form -->
+    <div id="login-panel" class="auth-panel active">
+      <h1 class="auth-title">Welcome back</h1>
+      <p class="auth-sub">Sign in to your workspace</p>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="you@university.edu"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="••••••••"/>
+      </div>
+      <div id="login-error" class="form-error hidden"></div>
+      <button class="btn-primary full" onclick="doLogin()">Sign In</button>
+      <p class="auth-switch">No account? <a href="#" onclick="showRegister()">Register free</a></p>
+    </div>
+
+    <!-- Register Form -->
+    <div id="register-panel" class="auth-panel">
+      <h1 class="auth-title">Create account</h1>
+      <p class="auth-sub">Start collaborating on research</p>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="reg-username" placeholder="yourname"/>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="reg-email" placeholder="you@university.edu"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="reg-password" placeholder="min 6 characters"/>
+      </div>
+      <div id="reg-error" class="form-error hidden"></div>
+      <button class="btn-primary full" onclick="doRegister()">Create Account</button>
+      <p class="auth-switch">Have an account? <a href="#" onclick="showLogin()">Sign in</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ░░ APP SCREEN ░░ -->
+<div id="app-screen" class="screen">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <span class="brand-icon">⬡</span>
+      <span class="brand-name">ResearchSpace</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a class="nav-item active" data-page="dashboard" onclick="showPage('dashboard')">
+        <span class="nav-icon">◈</span> Dashboard
+      </a>
+      <a class="nav-item" data-page="workspaces" onclick="showPage('workspaces')">
+        <span class="nav-icon">▦</span> Workspaces
+      </a>
+      <a class="nav-item" data-page="notes" onclick="showPage('notes')">
+        <span class="nav-icon">◻</span> All Notes
+      </a>
+      <a class="nav-item" data-page="search" onclick="showPage('search')">
+        <span class="nav-icon">◎</span> Search
+      </a>
+      <a class="nav-item" data-page="tags" onclick="showPage('tags')">
+        <span class="nav-icon">◇</span> Tags
+      </a>
+      <a class="nav-item" data-page="profile" onclick="showPage('profile')">
+        <span class="nav-icon">○</span> Profile
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" id="sidebar-avatar">U</div>
+        <div class="user-info">
+          <span id="sidebar-username">Loading...</span>
+          <span class="user-role">Researcher</span>
+        </div>
+      </div>
+      <button class="btn-ghost logout-btn" onclick="doLogout()">↪ Logout</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- ── DASHBOARD ── -->
+    <section id="page-dashboard" class="page active">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">Dashboard</h2>
+          <p class="page-sub" id="dash-greeting">Good morning, researcher</p>
+        </div>
+      </div>
+      <div class="stats-row" id="stats-row">
+        <div class="stat-card"><div class="stat-num" id="stat-workspaces">—</div><div class="stat-label">Workspaces</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-notes">—</div><div class="stat-label">Notes</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-tags">—</div><div class="stat-label">Tags</div></div>
+      </div>
+      <div class="dash-grid">
+        <div class="dash-card">
+          <h3 class="card-title">Recent Workspaces</h3>
+          <div id="recent-workspaces" class="item-list"></div>
+          <button class="btn-ghost mt-12" onclick="showPage('workspaces')">View all →</button>
+        </div>
+        <div class="dash-card">
+          <h3 class="card-title">Recent Notes</h3>
+          <div id="recent-notes" class="item-list"></div>
+          <button class="btn-ghost mt-12" onclick="showPage('notes')">View all →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── WORKSPACES ── -->
+    <section id="page-workspaces" class="page">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">Workspaces</h2>
+          <p class="page-sub">Your research projects</p>
+        </div>
+        <button class="btn-primary" onclick="openModal('modal-new-workspace')">+ New Workspace</button>
+      </div>
+      <div id="workspaces-grid" class="ws-grid"></div>
+    </section>
+
+    <!-- ── WORKSPACE DETAIL ── -->
+    <section id="page-workspace-detail" class="page">
+      <div class="page-header">
+        <button class="btn-ghost" onclick="showPage('workspaces')">← Back</button>
+        <div class="flex-1">
+          <h2 class="page-title" id="ws-detail-name">Workspace</h2>
+          <p class="page-sub" id="ws-detail-desc"></p>
+        </div>
+        <button class="btn-primary" onclick="openNewNoteInWS()">+ Add Note</button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tab-bar">
+        <button class="tab active" onclick="switchWSTab('notes')">Notes</button>
+        <button class="tab" onclick="switchWSTab('discussions')">Discussions</button>
+        <button class="tab" onclick="switchWSTab('resources')">Resources</button>
+      </div>
+
+      <div id="ws-tab-notes" class="tab-panel active">
+        <div id="ws-notes-list" class="item-list"></div>
+      </div>
+
+      <div id="ws-tab-discussions" class="tab-panel">
+        <div id="discussion-messages" class="discussion-feed"></div>
+        <div class="discussion-input-row">
+          <input type="text" id="discussion-input" placeholder="Write a message…" onkeydown="if(event.key==='Enter')postDiscussion()"/>
+          <button class="btn-primary" onclick="postDiscussion()">Send</button>
+        </div>
+      </div>
+
+      <div id="ws-tab-resources" class="tab-panel">
+        <div class="tab-action-bar">
+          <button class="btn-primary" onclick="openModal('modal-new-resource')">+ Share Resource</button>
+        </div>
+        <div id="ws-resources-list" class="item-list"></div>
+      </div>
+    </section>
+
+    <!-- ── ALL NOTES ── -->
+    <section id="page-notes" class="page">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">All Notes</h2>
+          <p class="page-sub">Every note across all workspaces</p>
+        </div>
+        <button class="btn-primary" onclick="openModal('modal-new-note')">+ New Note</button>
+      </div>
+      <div id="all-notes-list" class="notes-grid"></div>
+    </section>
+
+    <!-- ── NOTE EDITOR ── -->
+    <section id="page-note-editor" class="page">
+      <div class="page-header">
+        <button class="btn-ghost" onclick="backFromNote()">← Back</button>
+        <div class="flex-1">
+          <input type="text" id="note-editor-title" class="note-title-input" placeholder="Note title…"/>
+        </div>
+        <button class="btn-ghost" onclick="showVersions()" id="btn-versions">⏱ History</button>
+        <button class="btn-primary" onclick="saveNote()">Save</button>
+      </div>
+      <div class="note-meta-bar">
+        <span class="note-meta-ws" id="note-meta-ws"></span>
+        <span class="note-tags-row" id="note-tags-display"></span>
+        <button class="btn-ghost btn-sm" onclick="openModal('modal-add-tag')">+ Tag</button>
+      </div>
+      <textarea id="note-editor-content" class="note-editor" placeholder="Start writing your research notes here…"></textarea>
+      <div class="editor-status" id="editor-status"></div>
+
+      <!-- Version History Panel -->
+      <div id="version-panel" class="version-panel hidden">
+        <div class="version-panel-header">
+          <h3>Version History</h3>
+          <button class="btn-ghost btn-sm" onclick="closeVersions()">✕</button>
+        </div>
+        <div id="version-list" class="version-list"></div>
+      </div>
+    </section>
+
+    <!-- ── SEARCH ── -->
+    <section id="page-search" class="page">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">Search</h2>
+          <p class="page-sub">Find anything across your workspace</p>
+        </div>
+      </div>
+      <div class="search-bar-row">
+        <input type="text" id="search-input" class="search-bar" placeholder="Search notes, workspaces, discussions…" onkeydown="if(event.key==='Enter')doSearch()"/>
+        <div class="search-type-pills">
+          <button class="pill active" onclick="setSearchType('all',this)">All</button>
+          <button class="pill" onclick="setSearchType('notes',this)">Notes</button>
+          <button class="pill" onclick="setSearchType('workspaces',this)">Workspaces</button>
+          <button class="pill" onclick="setSearchType('discussions',this)">Discussions</button>
+          <button class="pill" onclick="setSearchType('resources',this)">Resources</button>
+        </div>
+        <button class="btn-primary" onclick="doSearch()">Search</button>
+      </div>
+      <div id="search-results" class="search-results"></div>
+    </section>
+
+    <!-- ── TAGS ── -->
+    <section id="page-tags" class="page">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">Tags</h2>
+          <p class="page-sub">Organize your content</p>
+        </div>
+        <button class="btn-primary" onclick="openModal('modal-create-tag')">+ New Tag</button>
+      </div>
+      <div id="tags-grid" class="tags-grid"></div>
+    </section>
+
+    <!-- ── PROFILE ── -->
+    <section id="page-profile" class="page">
+      <div class="page-header">
+        <h2 class="page-title">Profile</h2>
+      </div>
+      <div class="profile-layout">
+        <div class="profile-card">
+          <div class="profile-avatar" id="profile-avatar">U</div>
+          <div class="profile-details">
+            <input type="text" id="profile-username" class="profile-field" placeholder="Username"/>
+            <input type="email" id="profile-email" class="profile-field" placeholder="Email"/>
+            <textarea id="profile-bio" class="profile-field profile-bio" placeholder="Tell us about your research…" rows="3"></textarea>
+          </div>
+          <button class="btn-primary full mt-12" onclick="saveProfile()">Save Profile</button>
+          <div id="profile-msg" class="form-success hidden"></div>
+        </div>
+
+        <div class="profile-card">
+          <h3 class="card-title">Change Password</h3>
+          <div class="form-group">
+            <label>Current Password</label>
+            <input type="password" id="old-password" placeholder="Current password"/>
+          </div>
+          <div class="form-group">
+            <label>New Password</label>
+            <input type="password" id="new-password" placeholder="New password (min 6 chars)"/>
+          </div>
+          <div id="pw-error" class="form-error hidden"></div>
+          <button class="btn-primary full mt-12" onclick="changePassword()">Update Password</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ░░ MODALS ░░ -->
+
+<!-- New Workspace -->
+<div id="modal-new-workspace" class="modal-overlay hidden" onclick="closeModalOutside(event,'modal-new-workspace')">
+  <div class="modal">
+    <div class="modal-header"><h3>New Workspace</h3><button onclick="closeModal('modal-new-workspace')">✕</button></div>
+    <div class="form-group"><label>Name</label><input type="text" id="ws-name" placeholder="e.g. Machine Learning Project"/></div>
+    <div class="form-group"><label>Description</label><textarea id="ws-desc" rows="3" placeholder="What is this workspace about?"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal('modal-new-workspace')">Cancel</button>
+      <button class="btn-primary" onclick="createWorkspace()">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Note -->
+<div id="modal-new-note" class="modal-overlay hidden" onclick="closeModalOutside(event,'modal-new-note')">
+  <div class="modal">
+    <div class="modal-header"><h3>New Note</h3><button onclick="closeModal('modal-new-note')">✕</button></div>
+    <div class="form-group"><label>Title</label><input type="text" id="new-note-title" placeholder="Note title"/></div>
+    <div class="form-group">
+      <label>Workspace</label>
+      <select id="new-note-workspace"></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal('modal-new-note')">Cancel</button>
+      <button class="btn-primary" onclick="createNoteFromModal()">Create & Edit</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Resource -->
+<div id="modal-new-resource" class="modal-overlay hidden" onclick="closeModalOutside(event,'modal-new-resource')">
+  <div class="modal">
+    <div class="modal-header"><h3>Share Resource</h3><button onclick="closeModal('modal-new-resource')">✕</button></div>
+    <div class="form-group"><label>Title</label><input type="text" id="res-title" placeholder="Resource title"/></div>
+    <div class="form-group"><label>URL</label><input type="url" id="res-url" placeholder="https://…"/></div>
+    <div class="form-group"><label>Description</label><textarea id="res-desc" rows="2" placeholder="Brief description"></textarea></div>
+    <div class="form-group">
+      <label>Type</label>
+      <select id="res-type">
+        <option value="link">Link</option>
+        <option value="paper">Research Paper</option>
+        <option value="dataset">Dataset</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal('modal-new-resource')">Cancel</button>
+      <button class="btn-primary" onclick="createResource()">Share</button>
+    </div>
+  </div>
+</div>
+
+<!-- Create Tag -->
+<div id="modal-create-tag" class="modal-overlay hidden" onclick="closeModalOutside(event,'modal-create-tag')">
+  <div class="modal">
+    <div class="modal-header"><h3>Create Tag</h3><button onclick="closeModal('modal-create-tag')">✕</button></div>
+    <div class="form-group"><label>Tag Name</label><input type="text" id="new-tag-name" placeholder="e.g. deep-learning"/></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal('modal-create-tag')">Cancel</button>
+      <button class="btn-primary" onclick="createTag()">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Tag to Note -->
+<div id="modal-add-tag" class="modal-overlay hidden" onclick="closeModalOutside(event,'modal-add-tag')">
+  <div class="modal">
+    <div class="modal-header"><h3>Add Tag to Note</h3><button onclick="closeModal('modal-add-tag')">✕</button></div>
+    <div id="tag-picker-list" class="tag-picker"></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal('modal-add-tag')">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Workspace Modal -->
+<div id="modal-edit-workspace" class="modal-overlay hidden" onclick="closeModalOutside(event,'modal-edit-workspace')">
+  <div class="modal">
+    <div class="modal-header"><h3>Edit Workspace</h3><button onclick="closeModal('modal-edit-workspace')">✕</button></div>
+    <div class="form-group"><label>Name</label><input type="text" id="edit-ws-name"/></div>
+    <div class="form-group"><label>Description</label><textarea id="edit-ws-desc" rows="3"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal('modal-edit-workspace')">Cancel</button>
+      <button class="btn-danger" onclick="deleteWorkspaceConfirm()">Delete</button>
+      <button class="btn-primary" onclick="updateWorkspace()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast notification -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="/static/js/api.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
